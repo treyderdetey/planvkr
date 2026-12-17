@@ -214,6 +214,24 @@
   }
   .col-count.warn { background: #fee2e2; color: #b91c1c; }
 
+  .col-add-mini {
+    flex: 0 0 auto;
+    width: 23px;
+    height: 23px;
+    padding: 0;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .82);
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    transition: .12s ease;
+  }
+  .col-add-mini:hover { border-color: var(--accent); color: var(--deep); background: var(--soft); }
+
   .col-sub {
     margin: 5px 0 0;
     min-height: 31px;
@@ -221,8 +239,6 @@
     line-height: 1.4;
     color: var(--muted);
   }
-  .col-add { width:100%; margin-top:7px; padding:7px 9px; border:1px dashed #cbd5e1; border-radius:9px; background:rgba(255,255,255,.55); color:#64748b; font-size:11px; font-weight:700; text-align:left; }
-  .col-add:hover { border-color:var(--accent); color:var(--deep); background:#fff; }
 
   .col-body {
     flex: 1;
@@ -313,9 +329,8 @@
     transition: .12s ease;
   }
   .card-move button:hover:not(:disabled) { border-color: var(--accent); color: var(--deep); background: var(--soft); }
+  .card-move button[data-delete]:hover:not(:disabled) { border-color: #fecaca; color: #b91c1c; background: #fef2f2; }
   .card-move button:disabled { opacity: .25; cursor: default; }
-  .card-move button[data-delete] { color:#b91c1c; }
-  .card-move button[data-delete]:hover { border-color:#fecaca; background:#fef2f2; color:#991b1b; }
 
   .card-title { margin: 0; font-size: 12.7px; line-height: 1.32; font-weight: 750; color: var(--ink); }
   .card-desc { margin: 4px 0 0; font-size: 11.4px; line-height: 1.45; color: #475569; }
@@ -407,6 +422,60 @@
     padding: 14px 8px;
   }
 
+  .col-add {
+    margin-top: 8px;
+    width: 100%;
+    height: 34px;
+    border-radius: 10px;
+    border: 1.5px dashed rgba(148, 163, 184, .55);
+    background: rgba(255, 255, 255, .55);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 750;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: .14s ease;
+  }
+  .col-add:hover { color: var(--deep); border-color: var(--accent); background: var(--soft); }
+
+  dialog.modal {
+    width: min(490px, calc(100vw - 28px));
+    padding: 0;
+    border: 1px solid rgba(203, 213, 225, .9);
+    border-radius: 16px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 30px 80px -24px rgba(15, 23, 42, .55);
+  }
+  dialog.modal::backdrop { background: rgba(15, 23, 42, .45); }
+  .modal-form { display: flex; flex-direction: column; gap: 11px; padding: 18px 20px 18px; }
+  .modal-title { margin: 0 0 2px; font-size: 18px; line-height: 1.2; font-weight: 850; letter-spacing: -.01em; }
+  .field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; font-weight: 750; color: var(--ink-2); }
+  .field input, .field textarea, .field select {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    outline: none;
+  }
+  .field textarea { resize: vertical; min-height: 74px; }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-error { margin: 0; min-height: 16px; font-size: 11.5px; font-weight: 650; color: #b91c1c; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+  .modal-actions .btn { height: 36px; border: 1px solid #1d4ed8; }
+  .modal-actions .btn.ghost { border-color: var(--line); }
+
   .bottom-grid {
     display: grid;
     grid-template-columns: 1.25fr 1fr;
@@ -466,7 +535,7 @@
   @media print {
     body { background: #fff; }
     .page { max-width: none; padding: 0; }
-    .actions, .no-print, .col-add, .card-move, .card-grip, .foot .live-hint { display: none !important; }
+    .actions, .no-print, .card-move, .card-grip, .foot .live-hint, .col-add, dialog.modal { display: none !important; }
 
     .top { margin-bottom: 6px; gap: 10px; }
     .eyebrow { font-size: 8px; margin-bottom: 2px; }
@@ -535,6 +604,7 @@
     </div>
     <div class="actions">
       <a class="btn ghost" href="index.html" target="_top">← Все задания</a>
+      <button class="btn ghost" id="addCardTop" type="button">＋ Карточка</button>
       <button class="btn ghost" id="resetBoard" type="button">Сбросить доску</button>
       <button class="btn" type="button" onclick="window.print()">Печать / PDF</button>
     </div>
@@ -591,9 +661,45 @@
 
   <footer class="foot">
     <span>ВКР «Разработка ИИ-интегрированного веб-сервиса тестирования и анализа результатов обучения студентов» · снимок на 17.12.2026</span>
-    <span class="live-hint no-print">Карточки можно перетаскивать между колонками или двигать кнопками ← → · изменения сохраняются в браузере</span>
+    <span class="live-hint no-print">Карточки можно перетаскивать, двигать кнопками ← →, добавлять и удалять · изменения сохраняются в браузере</span>
   </footer>
 </div>
+
+<dialog class="modal no-print" id="cardDialog" aria-labelledby="cardDialogTitle">
+  <form class="modal-form" id="cardForm" novalidate>
+    <h2 class="modal-title" id="cardDialogTitle">Новая карточка</h2>
+    <label class="field">Колонка
+      <select id="cardCol" name="col"></select>
+    </label>
+    <label class="field">Заголовок
+      <input id="cardTitle" name="title" type="text" maxlength="120" placeholder="Например: Подготовить вопросы к встрече" autocomplete="off" required>
+    </label>
+    <label class="field">Описание
+      <textarea id="cardDesc" name="desc" maxlength="600" placeholder="Необязательно: что нужно сделать и какой результат"></textarea>
+    </label>
+    <div class="field-row">
+      <label class="field">Теги через запятую
+        <input id="cardTags" name="tags" type="text" maxlength="120" placeholder="Например: Аналитика, Встречи" autocomplete="off">
+      </label>
+      <label class="field">Срок
+        <input id="cardDue" name="due" type="text" maxlength="24" placeholder="Например: 25.12" autocomplete="off">
+      </label>
+    </div>
+    <label class="field">Приоритет
+      <select id="cardPrio" name="prio">
+        <option value="">Без приоритета</option>
+        <option value="P1">П1 — высокий</option>
+        <option value="P2">П2 — средний</option>
+        <option value="P3">П3 — низкий</option>
+      </select>
+    </label>
+    <p class="form-error" id="cardError" role="alert"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" type="button" id="cardCancel">Отмена</button>
+      <button class="btn" type="submit">Добавить карточку</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 (function () {
@@ -740,11 +846,29 @@
     }
   ];
 
-  var CARD_BY_ID = {};
-  CARDS.forEach(function (c) { CARD_BY_ID[c.id] = c; });
   var COL_BY_ID = {};
   var COL_INDEX = {};
   COLUMNS.forEach(function (c, i) { COL_BY_ID[c.id] = c; COL_INDEX[c.id] = i; });
+
+  var BUILTIN_IDS = {};
+  CARDS.forEach(function (c) { BUILTIN_IDS[c.id] = true; });
+
+  var STORAGE_KEY = 'vkr-scrum-board-v3';
+  var LEGACY_STORAGE_KEY = 'vkr-scrum-board-v2';
+  var customCards = [];
+  var deletedIds = [];
+  var CARD_BY_ID = {};
+  var state = initialState();
+
+  function rebuildRegistry() {
+    CARD_BY_ID = {};
+    CARDS.forEach(function (c) { CARD_BY_ID[c.id] = c; });
+    customCards.forEach(function (c) { CARD_BY_ID[c.id] = c; });
+  }
+
+  function isDeleted(id) {
+    return deletedIds.indexOf(id) !== -1;
+  }
 
   function initialState() {
     var s = {};
@@ -753,69 +877,134 @@
     return s;
   }
 
+  function cleanText(value, max) {
+    var s = String(value == null ? '' : value).replace(/[ \t]+/g, ' ').trim();
+    return s.slice(0, max || 200);
+  }
+
+  function normalizeCustomCard(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var id = cleanText(raw.id, 80);
+    if (!id || !/^[A-Za-z0-9_-]+$/.test(id) || BUILTIN_IDS[id]) return null;
+    var title = cleanText(raw.title, 120);
+    if (!title) return null;
+    var col = COL_BY_ID[raw.col] ? raw.col : 'ideas';
+    var tags = [];
+    if (Array.isArray(raw.tags)) {
+      raw.tags.forEach(function (t) {
+        var tag = cleanText(t, 24);
+        if (tag && tags.indexOf(tag) === -1 && tags.length < 5) tags.push(tag);
+      });
+    }
+    var prio = ['P1', 'P2', 'P3'].indexOf(raw.prio) !== -1 ? raw.prio : '';
+    var card = {
+      id: id,
+      custom: true,
+      col: col,
+      code: cleanText(raw.code, 16) || 'НОВ',
+      title: title,
+      desc: cleanText(raw.desc, 600),
+      tags: tags
+    };
+    var due = cleanText(raw.due, 24);
+    if (due) card.due = due;
+    if (prio) card.prio = prio;
+    return card;
+  }
+
+  function normalizeCustomCards(list) {
+    var out = [];
+    var used = {};
+    (Array.isArray(list) ? list : []).forEach(function (raw) {
+      var card = normalizeCustomCard(raw);
+      if (!card || used[card.id]) return;
+      used[card.id] = true;
+      out.push(card);
+    });
+    return out;
+  }
+
   function normalizeState(parsed) {
     if (!parsed || typeof parsed !== 'object') return null;
-    var savedCards = Array.isArray(parsed.cards) ? parsed.cards : [];
-    savedCards.forEach(function (card) {
-      if (!card || !card.id || CARD_BY_ID[card.id] || !COL_BY_ID[card.col]) return;
-      CARDS.push(card);
-      CARD_BY_ID[card.id] = card;
-    });
-    var sourceState = parsed.state && typeof parsed.state === 'object' ? parsed.state : parsed;
     var out = {};
     COLUMNS.forEach(function (col) { out[col.id] = []; });
     var seen = {};
     COLUMNS.forEach(function (col) {
-      var arr = Array.isArray(sourceState[col.id]) ? sourceState[col.id] : [];
+      var arr = Array.isArray(parsed[col.id]) ? parsed[col.id] : [];
       arr.forEach(function (id) {
-        if (CARD_BY_ID[id] && !seen[id]) { out[col.id].push(id); seen[id] = true; }
+        if (CARD_BY_ID[id] && !seen[id] && !isDeleted(id)) {
+          out[col.id].push(id);
+          seen[id] = true;
+        }
       });
     });
-    CARDS.forEach(function (card) { if (!seen[card.id]) out[card.col].push(card.id); });
+    CARDS.concat(customCards).forEach(function (card) {
+      if (!seen[card.id] && !isDeleted(card.id)) out[card.col].push(card.id);
+    });
     return out;
   }
 
-  var STORAGE_KEY = 'vkr-scrum-board-v2';
-  var state = initialState();
-  try {
-    var raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      var restored = normalizeState(JSON.parse(raw));
-      if (restored) state = restored;
-    }
-  } catch (e) {}
-
   function saveState() {
     try {
-      var customCards = CARDS.filter(function (card) { return card.id.indexOf('custom-') === 0; });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: state, cards: customCards }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        version: 3,
+        cols: state,
+        custom: customCards,
+        deleted: deletedIds
+      }));
     } catch (e) {}
   }
 
-  function addCard(colId) {
-    if (!COL_BY_ID[colId]) return;
-    var title = window.prompt('Название карточки:');
-    if (!title || !title.trim()) return;
-    var desc = window.prompt('Описание карточки (можно оставить пустым):') || '';
-    var prio = (window.prompt('Приоритет: P1, P2 или P3. Можно оставить пустым:', 'P2') || '').trim().toUpperCase();
-    if (['P1', 'P2', 'P3'].indexOf(prio) === -1) prio = '';
-    var id = 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-    var card = { id:id, col:colId, code:'НОВАЯ', title:title.trim(), desc:desc.trim(), tags:[], prio:prio };
-    CARDS.push(card);
-    CARD_BY_ID[id] = card;
-    state[colId].push(id);
-    saveState();
-    render();
+  function loadBoard() {
+    customCards = [];
+    deletedIds = [];
+    state = initialState();
+    rebuildRegistry();
+
+    var rawV3 = null;
+    var rawV2 = null;
+    try {
+      rawV3 = localStorage.getItem(STORAGE_KEY);
+      if (!rawV3) rawV2 = localStorage.getItem(LEGACY_STORAGE_KEY);
+    } catch (e) {}
+
+    if (rawV3) {
+      try {
+        var data = JSON.parse(rawV3);
+        if (data && typeof data === 'object') {
+          if (Array.isArray(data.deleted)) {
+            data.deleted.forEach(function (id) {
+              if (typeof id === 'string' && BUILTIN_IDS[id] && !isDeleted(id)) deletedIds.push(id);
+            });
+          }
+          customCards = normalizeCustomCards(data.custom);
+          rebuildRegistry();
+          var savedCols = data.cols && typeof data.cols === 'object' ? data.cols : null;
+          var restored = savedCols ? normalizeState(savedCols) : null;
+          if (restored) state = restored;
+          saveState();
+        }
+      } catch (e) {}
+      return;
+    }
+
+    if (rawV2) {
+      try {
+        var old = JSON.parse(rawV2);
+        var migrated = normalizeState(old);
+        if (migrated) state = migrated;
+        saveState();
+      } catch (e) {}
+    }
   }
 
-  function deleteCard(id) {
-    var card = CARD_BY_ID[id];
-    if (!card || !window.confirm('Удалить карточку «' + card.title + '»?')) return;
-    COLUMNS.forEach(function (col) { state[col.id] = state[col.id].filter(function (x) { return x !== id; }); });
-    delete CARD_BY_ID[id];
-    CARDS = CARDS.filter(function (item) { return item.id !== id; });
-    saveState();
-    render();
+  function nextCustomCode() {
+    var max = 0;
+    customCards.forEach(function (c) {
+      var m = /^НОВ-(\d+)$/.exec(c.code || '');
+      if (m) max = Math.max(max, Number(m[1]));
+    });
+    return 'НОВ-' + String(max + 1).padStart(2, '0');
   }
 
   function esc(s) {
@@ -861,7 +1050,7 @@
     var moveHtml = '<div class="card-move no-print">' +
       '<button type="button" data-move="-1" title="Переместить в предыдущую колонку" aria-label="Переместить в предыдущую колонку"' + (colIdx === 0 ? ' disabled' : '') + '>←</button>' +
       '<button type="button" data-move="1" title="Переместить в следующую колонку" aria-label="Переместить в следующую колонку"' + (colIdx === COLUMNS.length - 1 ? ' disabled' : '') + '>→</button>' +
-      '<button type="button" data-delete="1" title="Удалить карточку" aria-label="Удалить карточку">×</button>' +
+      '<button type="button" data-delete="1" title="Удалить карточку" aria-label="Удалить карточку">✕</button>' +
       '</div>';
 
     var html = '<article class="card" draggable="true" data-id="' + card.id + '" title="' + esc(card.title) + '">';
@@ -925,7 +1114,7 @@
       var ids = state[col.id] || [];
       var cardsHtml = ids.length
         ? ids.map(function (id) { return renderCard(CARD_BY_ID[id], col); }).join('')
-        : '<div class="empty-col"><span>Пока пусто</span><span>Перетащи карточку сюда</span></div>';
+        : '<div class="empty-col"><span>Пока пусто</span><span>Добавь или перетащи карточку сюда</span></div>';
       var countLabel = col.wip ? (ids.length + ' / ' + col.wip) : String(ids.length);
       var over = col.wip && ids.length > col.wip;
       return '<section class="col' + (over ? ' over-wip' : '') + '" data-col="' + col.id + '" style="--accent:' + col.accent + ';--soft:' + col.soft + ';--deep:' + col.deep + '">' +
@@ -934,11 +1123,12 @@
             '<span class="col-num">' + col.num + '</span>' +
             '<h2 class="col-title" title="' + esc(col.title) + '">' + esc(col.title) + '</h2>' +
             '<span class="col-count' + (over ? ' warn' : '') + '" title="' + (col.wip ? 'Лимит задач в работе: ' + col.wip : 'Карточек в колонке') + '">' + countLabel + '</span>' +
+            '<button class="col-add-mini no-print" type="button" data-add-col="' + col.id + '" title="Добавить карточку в колонку" aria-label="Добавить карточку в колонку «' + esc(col.title) + '»">＋</button>' +
           '</div>' +
           '<p class="col-sub">' + esc(col.sub) + '</p>' +
-        '<button class="col-add no-print" type="button" data-add="' + col.id + '">＋ Добавить карточку</button>' +
         '</div>' +
         '<div class="col-body" data-col-body="' + col.id + '">' + cardsHtml + '</div>' +
+        '<button class="col-add no-print" type="button" data-add-col="' + col.id + '">＋ Добавить карточку</button>' +
       '</section>';
     }).join('');
     attachBoardEvents();
@@ -984,15 +1174,57 @@
     });
   }
 
+  function openCardDialog(colId) {
+    var dialog = document.getElementById('cardDialog');
+    var form = document.getElementById('cardForm');
+    var select = document.getElementById('cardCol');
+    form.reset();
+    document.getElementById('cardError').textContent = '';
+    select.innerHTML = COLUMNS.map(function (c) {
+      return '<option value="' + c.id + '">' + esc(c.title) + '</option>';
+    }).join('');
+    select.value = COL_BY_ID[colId] ? colId : 'week';
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    try { document.getElementById('cardTitle').focus(); } catch (e) {}
+  }
+
+  function closeCardDialog() {
+    var dialog = document.getElementById('cardDialog');
+    if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+    else dialog.removeAttribute('open');
+  }
+
+  function deleteCard(cardId) {
+    var card = CARD_BY_ID[cardId];
+    if (!card) return;
+    if (!window.confirm('Удалить карточку «' + card.title + '»? Вернуть её можно только сбросом доски.')) return;
+    var from = findColumnOf(cardId);
+    if (from) state[from] = state[from].filter(function (id) { return id !== cardId; });
+    if (card.custom) {
+      customCards = customCards.filter(function (c) { return c.id !== cardId; });
+    } else if (deletedIds.indexOf(cardId) === -1) {
+      deletedIds.push(cardId);
+    }
+    rebuildRegistry();
+    saveState();
+    render();
+  }
+
   document.getElementById('board').addEventListener('click', function (e) {
-    var addBtn = e.target.closest('button[data-add]');
-    if (addBtn) { addCard(addBtn.dataset.add); return; }
-    var deleteBtn = e.target.closest('button[data-delete]');
-    if (deleteBtn) {
-      var cardToDelete = deleteBtn.closest('.card');
-      if (cardToDelete) deleteCard(cardToDelete.dataset.id);
+    var addBtn = e.target.closest('button[data-add-col]');
+    if (addBtn) {
+      openCardDialog(addBtn.dataset.addCol);
       return;
     }
+
+    var delBtn = e.target.closest('button[data-delete]');
+    if (delBtn) {
+      var deleteEl = delBtn.closest('.card');
+      if (deleteEl) deleteCard(deleteEl.dataset.id);
+      return;
+    }
+
     var btn = e.target.closest('button[data-move]');
     if (!btn) return;
     var cardEl = btn.closest('.card');
@@ -1005,13 +1237,69 @@
     moveCard(id, COLUMNS[nextIdx].id);
   });
 
+  document.getElementById('addCardTop').addEventListener('click', function () {
+    openCardDialog('week');
+  });
+
+  document.getElementById('cardCancel').addEventListener('click', closeCardDialog);
+
+  document.getElementById('cardDialog').addEventListener('click', function (e) {
+    if (e.target === this) closeCardDialog();
+  });
+
+  document.getElementById('cardForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var titleInput = document.getElementById('cardTitle');
+    var title = cleanText(titleInput.value, 120);
+    var errorEl = document.getElementById('cardError');
+    if (!title) {
+      errorEl.textContent = 'Введите заголовок карточки.';
+      try { titleInput.focus(); } catch (err) {}
+      return;
+    }
+
+    var colId = document.getElementById('cardCol').value;
+    if (!COL_BY_ID[colId]) colId = 'week';
+    var rawPrio = document.getElementById('cardPrio').value;
+    var prio = ['P1', 'P2', 'P3'].indexOf(rawPrio) !== -1 ? rawPrio : '';
+    var tags = document.getElementById('cardTags').value.split(',').map(function (t) {
+      return cleanText(t, 24);
+    }).filter(function (t, i, arr) {
+      return t && arr.indexOf(t) === i;
+    }).slice(0, 5);
+
+    var card = {
+      id: 'custom-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
+      custom: true,
+      col: colId,
+      code: nextCustomCode(),
+      title: title,
+      desc: cleanText(document.getElementById('cardDesc').value, 600),
+      tags: tags
+    };
+    var due = cleanText(document.getElementById('cardDue').value, 24);
+    if (due) card.due = due;
+    if (prio) card.prio = prio;
+
+    customCards.push(card);
+    rebuildRegistry();
+    state[colId].push(card.id);
+    saveState();
+    closeCardDialog();
+    render();
+  });
+
   document.getElementById('resetBoard').addEventListener('click', function () {
-    if (!window.confirm('Вернуть все карточки в исходное состояние доски (на 17.12.2026)?')) return;
+    if (!window.confirm('Вернуть доску к исходному снимку на 17.12.2026? Добавленные карточки будут удалены, а удалённые — восстановлены.')) return;
+    customCards = [];
+    deletedIds = [];
+    rebuildRegistry();
     state = initialState();
     saveState();
     render();
   });
 
+  loadBoard();
   render();
 })();
 </script>
