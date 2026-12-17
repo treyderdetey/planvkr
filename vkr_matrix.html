@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Матрица ответственности · ВКР 2026–2028</title>
+<script>if (window.self !== window.top) document.documentElement.classList.add('embedded');</script>
+<style>
+  :root {
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --faint: #94a3b8;
+    --bg: #eef2f8;
+    --panel: #ffffff;
+    --line: #dfe6f0;
+    --line-soft: #edf1f7;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --r: #2563eb; --r-bg: #eff6ff; --r-line: #bfdbfe;
+    --o: #dc2626; --o-bg: #fef2f2; --o-line: #fecaca;
+    --c: #7c3aed; --c-bg: #f5f3ff; --c-line: #ddd6fe;
+    --i: #64748b; --i-bg: #f1f5f9; --i-line: #e2e8f0;
+    --u: #059669; --u-bg: #ecfdf5; --u-line: #a7f3d0;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    background:
+      radial-gradient(900px 420px at 6% -8%, rgba(37, 99, 235, .10), transparent 60%),
+      radial-gradient(800px 400px at 96% 0%, rgba(124, 58, 237, .08), transparent 60%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button { font: inherit; cursor: pointer; }
+
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 26px 24px 42px;
+  }
+
+  .doc-head { margin-bottom: 16px; }
+
+  .head-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .eyebrow {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 7px;
+  }
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(26px, 2.5vw, 36px);
+    line-height: 1.12;
+    font-weight: 850;
+    letter-spacing: -.02em;
+  }
+
+  .subtitle {
+    margin: 0;
+    max-width: 940px;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 11px;
+    border: 1px solid #1d4ed8;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px -8px rgba(37, 99, 235, .7);
+    transition: .16s ease;
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .btn.ghost {
+    border-color: var(--line);
+    background: var(--panel);
+    color: var(--ink-2);
+    box-shadow: none;
+  }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .embedded .btn[href="index.html"] { display: none; }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr .9fr .9fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .meta {
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 13px;
+    padding: 10px 13px;
+    box-shadow: 0 8px 22px -18px rgba(15, 23, 42, .4);
+    min-width: 0;
+  }
+  .meta-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .meta-value {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid rgba(203, 213, 225, .7);
+    border-radius: 18px;
+    box-shadow: 0 18px 45px -30px rgba(15, 23, 42, .35);
+  }
+
+  /* legend */
+  .legend-panel {
+    display: grid;
+    grid-template-columns: 1.05fr 1.3fr;
+    gap: 18px;
+    padding: 15px 18px;
+    margin-bottom: 14px;
+  }
+
+  .block-title {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 14px;
+    align-items: center;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .raci {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 25px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    font-size: 11.5px;
+    font-weight: 850;
+    line-height: 1;
+    letter-spacing: .02em;
+  }
+  .raci-r { color: var(--r); background: var(--r-bg); border-color: var(--r-line); }
+  .raci-o { color: var(--o); background: var(--o-bg); border-color: var(--o-line); }
+  .raci-c { color: var(--c); background: var(--c-bg); border-color: var(--c-line); }
+  .raci-i { color: var(--i); background: var(--i-bg); border-color: var(--i-line); }
+  .raci-u { color: var(--u); background: var(--u-bg); border-color: var(--u-line); }
+
+  .who-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .who {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--line-soft);
+    font-size: 11.5px;
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+  .who b { color: var(--ink); font-weight: 700; }
+  .who span { color: var(--muted); }
+
+  /* table */
+  .table-panel { overflow: hidden; margin-bottom: 14px; }
+  .table-scroll { overflow-x: auto; }
+
+  .raci-table {
+    width: 100%;
+    min-width: 1000px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+  }
+
+  .raci-table th,
+  .raci-table td {
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 9px;
+    vertical-align: middle;
+  }
+  .raci-table th:last-child,
+  .raci-table td:last-child { border-right: 0; }
+  .raci-table tbody tr:last-child td { border-bottom: 0; }
+
+  .raci-table thead th {
+    background: #f8fafc;
+    color: var(--ink);
+    font-weight: 750;
+  }
+
+  .head-result {
+    width: 34%;
+    text-align: left;
+    padding-left: 18px !important;
+    font-size: 13px;
+    vertical-align: bottom !important;
+  }
+  .head-result small {
+    display: block;
+    margin-top: 2px;
+    font-size: 10.5px;
+    font-weight: 550;
+    color: var(--muted);
+  }
+
+  .roles-span {
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted) !important;
+    padding: 8px 10px !important;
+  }
+
+  .role-head {
+    text-align: center;
+    padding: 11px 7px !important;
+    width: 16.5%;
+  }
+  .role-name {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .role-person {
+    display: block;
+    margin-top: 3px;
+    font-size: 10.5px;
+    font-weight: 550;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+
+  .raci-table tbody tr:nth-child(even) td { background: #fbfcfe; }
+  .raci-table tbody tr:hover td { background: #f4f8ff; }
+
+  .result-cell { padding: 10px 12px 10px 18px !important; }
+  .res {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .res-num {
+    flex: 0 0 auto;
+    min-width: 26px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    border: 1px solid #dbeafe;
+    color: var(--accent);
+    font-size: 10.5px;
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+  }
+  .res-title {
+    font-size: 12.8px;
+    font-weight: 650;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .res-meta {
+    margin-top: 2px;
+    font-size: 10.8px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  .raci-cell { text-align: center; padding: 9px 6px !important; }
+  .raci-cell .letters {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .table-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 10px 18px 11px;
+    border-top: 1px solid var(--line-soft);
+    background: #fcfdff;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .table-note b { color: var(--ink-2); font-weight: 700; }
+
+  /* signatures */
+  .sign-panel { overflow: hidden; }
+  .sign-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 15px 18px 12px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .sign-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 850;
+    letter-spacing: -.01em;
+  }
+  .sign-head p {
+    margin: 0;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .sign-scroll { overflow-x: auto; }
+  .sign-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+  }
+  .sign-table th {
+    text-align: left;
+    padding: 8px 14px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--line);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sign-table td {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 12.5px;
+    vertical-align: middle;
+  }
+  .sign-table tr:last-child td { border-bottom: 0; }
+  .sign-role b { display: block; font-weight: 750; color: var(--ink); }
+  .sign-role span { display: block; margin-top: 1px; font-size: 10.8px; color: var(--muted); }
+
+  .name-input {
+    min-height: 24px;
+    min-width: 160px;
+    padding: 2px 5px;
+    border-bottom: 1px dashed #cbd5e1;
+    outline: none;
+    font-weight: 600;
+    color: var(--ink);
+    transition: .15s;
+  }
+  .name-input:empty::before {
+    content: attr(data-placeholder);
+    color: var(--faint);
+    font-weight: 500;
+  }
+  .name-input:focus {
+    border-bottom-color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 5px 5px 0 0;
+  }
+  .sign-cell {
+    width: 22%;
+    height: 40px;
+    background: repeating-linear-gradient(to top, transparent 0 11px, #e2e8f0 11px 12px) bottom left / 78% 1px no-repeat;
+  }
+  .date-cell {
+    width: 14%;
+    height: 40px;
+    background: repeating-linear-gradient(to top, transparent 0 11px, #e2e8f0 11px 12px) bottom left / 60% 1px no-repeat;
+  }
+
+  .foot {
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 1000px) {
+    .head-top { flex-direction: column; }
+    .actions { justify-content: flex-start; }
+    .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .legend-panel { grid-template-columns: 1fr; gap: 13px; }
+  }
+
+  @media (max-width: 560px) {
+    .page { padding: 16px 12px 28px; }
+    .meta-grid { grid-template-columns: 1fr; }
+    .legend-panel { padding: 13px 14px; }
+  }
+
+  @page { size: A4 landscape; margin: 9mm; }
+
+  @media print {
+    body { background: #fff; font-size: 10px; }
+    .page { max-width: none; padding: 0; }
+    .doc-head { margin-bottom: 6px; }
+    .head-top { flex-direction: row !important; align-items: flex-start; gap: 12px; }
+    .actions, .foot { display: none !important; }
+    .eyebrow { font-size: 8.5px; margin-bottom: 3px; }
+    h1 { font-size: 22px; margin-bottom: 2px; }
+    .subtitle { font-size: 9.5px; line-height: 1.35; max-width: none; }
+    .meta-grid {
+      grid-template-columns: 1.8fr 1fr .9fr .9fr !important;
+      gap: 5px; margin-top: 6px;
+    }
+    .meta { padding: 4px 8px; border-radius: 8px; box-shadow: none; background: #f8fafc; border-color: #e2e8f0; }
+    .meta-label { font-size: 8px; margin-bottom: 0; }
+    .meta-value { font-size: 9.5px; line-height: 1.25; }
+
+    .panel { box-shadow: none; border-color: #cbd5e1; border-radius: 10px; }
+    .legend-panel {
+      grid-template-columns: 1fr 1.2fr !important;
+      padding: 6px 10px; gap: 10px; margin-bottom: 6px;
+      break-inside: avoid;
+    }
+    .block-title { font-size: 8px; margin-bottom: 3px; }
+    .legend-items { gap: 4px 10px; }
+    .legend-item { font-size: 9px; gap: 4px; }
+    .who-list { gap: 4px; }
+    .who { font-size: 8.7px; padding: 2px 5px; border-radius: 5px; }
+    .raci { min-width: 18px; height: 17px; padding: 0 4px; font-size: 9px; border-radius: 5px; }
+
+    .table-panel { margin-bottom: 6px; overflow: visible; }
+    .table-scroll { overflow: visible; }
+    .raci-table { min-width: 0; font-size: 9.5px; }
+    .raci-table thead { display: table-header-group; }
+    .raci-table tr { break-inside: avoid; }
+    .raci-table th, .raci-table td { padding: 3px 6px; }
+    .head-result { padding-left: 10px !important; font-size: 10px; width: 34%; }
+    .head-result small { font-size: 8px; margin-top: 1px; }
+    .roles-span { padding: 3px 8px !important; font-size: 8px; }
+    .role-head { padding: 4px 4px !important; }
+    .role-name { font-size: 9.5px; }
+    .role-person { font-size: 8px; margin-top: 1px; line-height: 1.2; }
+    .result-cell { padding: 3px 8px 3px 10px !important; }
+    .res { gap: 6px; align-items: center; }
+    .res-num { min-width: 20px; height: 18px; font-size: 8px; border-radius: 5px; }
+    .res-title { font-size: 9.4px; line-height: 1.22; }
+    .res-meta { font-size: 8.2px; margin-top: 1px; }
+    .raci-cell { padding: 3px 4px !important; }
+    .raci-cell .letters { gap: 2px; }
+    .table-note { padding: 5px 10px; font-size: 8.4px; gap: 8px; }
+
+    .sign-panel { break-inside: avoid; }
+    .sign-head { padding: 8px 10px 6px; }
+    .sign-head h2 { font-size: 12px; }
+    .sign-head p { font-size: 8.5px; }
+    .sign-table { min-width: 0; }
+    .sign-table th { font-size: 8px; padding: 4px 8px; }
+    .sign-table td { padding: 4px 8px; font-size: 9.5px; }
+    .sign-role b { font-size: 9.5px; }
+    .sign-role span { font-size: 8px; }
+    .sign-cell, .date-cell { height: 28px; }
+    .name-input { min-height: 18px; font-size: 9.5px; }
+
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="doc-head">
+    <div class="head-top">
+      <div>
+        <div class="eyebrow">Задание 2 · Управление проектом ВКР</div>
+        <h1>Матрица ответственности</h1>
+        <p class="subtitle">Информационная модель проекта: степень участия каждого участника в разработке, согласовании и утверждении результатов. Шаблон адаптирован под индивидуальную ВКР: заказчик — вуз, куратор — научный руководитель, исполнитель — студент; отдельно выделена кафедра ИИОП, организующая предзащиту.</p>
+      </div>
+      <div class="actions">
+        <a class="btn ghost" href="index.html" target="_top">← Все задания</a>
+        <button class="btn" type="button" onclick="window.print()">Печать / PDF</button>
+      </div>
+    </div>
+    <div class="meta-grid">
+      <div class="meta">
+        <span class="meta-label">Проект</span>
+        <span class="meta-value">ИИ-интегрированный веб-сервис тестирования и анализа результатов обучения студентов</span>
+      </div>
+      <div class="meta">
+        <span class="meta-label">Период</span>
+        <span class="meta-value">01.09.2026 — 31.05.2028</span>
+      </div>
+      <div class="meta">
+        <span class="meta-label">Формат</span>
+        <span class="meta-value">RACI · 4 роли · 11 результатов</span>
+      </div>
+      <div class="meta">
+        <span class="meta-label">Режим</span>
+        <span class="meta-value">Индивидуальный проект</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="panel legend-panel" aria-label="Легенда и распределение ролей">
+    <div>
+      <div class="block-title">Коды ответственности</div>
+      <div class="legend-items">
+        <span class="legend-item"><span class="raci raci-r">Р</span> разрабатывает</span>
+        <span class="legend-item"><span class="raci raci-o">О</span> отвечает за результат</span>
+        <span class="legend-item"><span class="raci raci-c">С</span> согласует</span>
+        <span class="legend-item"><span class="raci raci-i">И</span> информируется</span>
+        <span class="legend-item"><span class="raci raci-u">У</span> утверждает</span>
+      </div>
+    </div>
+    <div>
+      <div class="block-title">Кто есть кто в индивидуальном проекте</div>
+      <div class="who-list">
+        <span class="who"><b>Заказчик</b><span>ТГПУ им. Л. Н. Толстого</span></span>
+        <span class="who"><b>Куратор</b><span>Белянкова Е. И., канд. пед. наук, доц., директор ИИОП</span></span>
+        <span class="who"><b>Руководитель проекта</b><span>Тимонин Иван Александрович, студент</span></span>
+        <span class="who"><b>Кафедра ИИОП</b><span>Институт инновационных образовательных практик · предзащита и допуск</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel table-panel" aria-label="Матрица ответственности">
+    <div class="table-scroll">
+      <table class="raci-table">
+        <thead>
+          <tr>
+            <th class="head-result" rowspan="2">
+              Результаты проекта
+              <small>11 ключевых результатов ВКР, привязанных к вехам плана</small>
+            </th>
+            <th class="roles-span" colspan="5">Роль в проекте / должность</th>
+          </tr>
+          <tr id="roleHeaderRow"></tr>
+        </thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+    <div class="table-note">
+      <span><b>Как читать:</b> в каждой строке ровно одна роль «О» — руководитель проекта (Тимонин И. А., студент) отвечает за результат; куратор и кафедра согласуют, заказчик утверждает ключевые вехи, остальные информируются.</span>
+      <span>Индивидуальный проект · 1 исполнитель</span>
+    </div>
+  </section>
+
+  <section class="panel sign-panel" aria-label="Согласование">
+    <div class="sign-head">
+      <div>
+        <h2>Согласовано</h2>
+        <p>Клик по полю «Фамилия, инициалы» — можно вписать данные прямо в браузере перед печатью.</p>
+      </div>
+      <span style="font-size:11.5px;color:var(--muted);">Дата утверждения: ____________</span>
+    </div>
+    <div class="sign-scroll">
+      <table class="sign-table">
+        <thead>
+          <tr>
+            <th style="width:34%;">Роль</th>
+            <th style="width:26%;">Фамилия, инициалы</th>
+            <th style="width:24%;">Подпись</th>
+            <th style="width:16%;">Дата</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="sign-role"><b>Заказчик проекта</b><span>ТГПУ им. Л. Н. Толстого · представитель вуза</span></td>
+            <td><div class="name-input" contenteditable="true" spellcheck="false" data-placeholder="Фамилия, инициалы представителя"></div></td>
+            <td class="sign-cell"></td>
+            <td class="date-cell"></td>
+          </tr>
+          <tr>
+            <td class="sign-role"><b>Куратор проекта</b><span>Белянкова Е. И., канд. пед. наук, доц., директор ИИОП</span></td>
+            <td><div class="name-input" contenteditable="true" spellcheck="false" data-placeholder="Фамилия, инициалы">Белянкова Е. И.</div></td>
+            <td class="sign-cell"></td>
+            <td class="date-cell"></td>
+          </tr>
+          <tr>
+            <td class="sign-role"><b>Руководитель проекта</b><span>Тимонин Иван Александрович, студент — автор и исполнитель ВКР</span></td>
+            <td><div class="name-input" contenteditable="true" spellcheck="false" data-placeholder="Фамилия, инициалы">Тимонин И. А.</div></td>
+            <td class="sign-cell"></td>
+            <td class="date-cell"></td>
+          </tr>
+          <tr>
+            <td class="sign-role"><b>Кафедра ИИОП</b><span>организация предзащиты и допуска к защите</span></td>
+            <td><div class="name-input" contenteditable="true" spellcheck="false" data-placeholder="Фамилия, инициалы"></div></td>
+            <td class="sign-cell"></td>
+            <td class="date-cell"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>ВКР «Разработка ИИ-интегрированного веб-сервиса тестирования и анализа результатов обучения студентов» · 2026–2028</span>
+    <span class="no-print">HTML-версия · печать в формате A4 landscape</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var ROLES = [
+    { key: 'customer', name: 'Заказчик проекта', person: 'ТГПУ им. Л. Н. Толстого' },
+    { key: 'curator', name: 'Куратор проекта', person: 'Белянкова Е. И., канд. пед. наук, доц., директор ИИОП' },
+    { key: 'lead', name: 'Руководитель проекта', person: 'Тимонин И. А., студент' },
+    { key: 'dept', name: 'Кафедра ИИОП', person: 'предзащита и допуск к защите' }
+  ];
+
+  var RACI = {
+    'Р': { cls: 'r', label: 'разрабатывает' },
+    'О': { cls: 'o', label: 'отвечает за результат' },
+    'С': { cls: 'c', label: 'согласует' },
+    'И': { cls: 'i', label: 'информируется' },
+    'У': { cls: 'u', label: 'утверждает' }
+  };
+
+  var RESULTS = [
+    {
+      title: 'Тема ВКР, границы проекта, цель, задачи и гипотеза',
+      meta: 'M1 · 06.10.2026 · этап 1',
+      letters: { customer: 'У', curator: 'С', lead: 'РО', dept: 'И' }
+    },
+    {
+      title: 'Календарный план, иерархическая структура работ (ИСР) и реестр рисков',
+      meta: 'M2 · 30.10.2026 · этап 1',
+      letters: { customer: 'И', curator: 'У', lead: 'РО', dept: 'И' }
+    },
+    {
+      title: 'Аналитический обзор литературы и аналогов (раздел 1.1)',
+      meta: '30.10.2026 · этап 1',
+      letters: { customer: 'И', curator: 'С', lead: 'РО', dept: 'И' }
+    },
+    {
+      title: 'Портреты пользователей, пользовательские истории и сценарии работы',
+      meta: '11.12.2026 · этап 2',
+      letters: { customer: 'С', curator: 'С', lead: 'РО', dept: 'И' }
+    },
+    {
+      title: 'Требования к базовой версии, техническое задание (ТЗ) и критерии успеха',
+      meta: 'M3 · 29.01.2027 · этап 2',
+      letters: { customer: 'У', curator: 'С', lead: 'РО', dept: 'И' }
+    },
+    {
+      title: 'Архитектура сервиса, прототип интерфейса и выбор ИИ-моделей',
+      meta: '26.02–19.03.2027 · этап 3',
+      letters: { customer: 'И', curator: 'С', lead: 'РО', dept: 'И' }
+    },
+    {
+      title: 'Прототип ИИ-модуля и таблица метрик качества',
+      meta: 'M4 · 28.05.2027 · этап 3',
+      letters: { customer: 'И', curator: 'С', lead: 'РО', dept: 'И' }
+    },
+    {
+      title: 'Базовая версия веб-сервиса (8 спринтов), развёртывание и инструкция пользователя',
+      meta: 'M6 · 29.12.2027 · этап 4',
+      letters: { customer: 'С', curator: 'С', lead: 'РО', dept: 'И' }
+    },
+    {
+      title: 'Тестирование, апробация и оценка качества ИИ, выпуск версии 1.0',
+      meta: 'M7 · 03.03.2028 · этап 5',
+      letters: { customer: 'У', curator: 'С', lead: 'РО', dept: 'И' }
+    },
+    {
+      title: 'Текст ВКР, приложения, список литературы и проверка на заимствования',
+      meta: 'M8 · 12.05.2028 · этап 6',
+      letters: { customer: 'И', curator: 'У', lead: 'РО', dept: 'С' }
+    },
+    {
+      title: 'Предзащита и защита ВКР перед ГЭК',
+      meta: 'M9–M10 · 18.05–31.05.2028 · этап 6',
+      letters: { customer: 'У', curator: 'С', lead: 'РО', dept: 'С' }
+    }
+  ];
+
+  function renderHeader() {
+    var tr = document.getElementById('roleHeaderRow');
+    tr.innerHTML = ROLES.map(function (r) {
+      return '<th class="role-head"><span class="role-name">' + r.name + '</span><span class="role-person">' + r.person + '</span></th>';
+    }).join('');
+  }
+
+  function renderLetters(str) {
+    return Array.from(str).map(function (ch) {
+      var info = RACI[ch];
+      if (!info) return '';
+      return '<span class="raci raci-' + info.cls + '" title="' + ch + ' — ' + info.label + '">' + ch + '</span>';
+    }).join('');
+  }
+
+  function renderBody() {
+    var tbody = document.getElementById('matrixBody');
+    tbody.innerHTML = RESULTS.map(function (item, i) {
+      var cells = ROLES.map(function (r) {
+        var letters = item.letters[r.key] || '—';
+        var title = Array.from(letters).map(function (ch) {
+          return RACI[ch] ? ch + ' — ' + RACI[ch].label : ch;
+        }).join('; ');
+        return '<td class="raci-cell" title="' + r.name + ': ' + title + '"><span class="letters">' + renderLetters(letters) + '</span></td>';
+      }).join('');
+      var num = (i + 1 < 10 ? '0' : '') + (i + 1);
+      return '<tr>' +
+        '<td class="result-cell"><div class="res"><span class="res-num">' + num + '</span><div><div class="res-title">' + item.title + '</div><div class="res-meta">' + item.meta + '</div></div></div></td>' +
+        cells +
+        '</tr>';
+    }).join('');
+  }
+
+  renderHeader();
+  renderBody();
+
+  // Принудительно убираем placeholder у пустых contenteditable после загрузки
+  document.querySelectorAll('.name-input').forEach(function (el) {
+    if (!el.textContent.trim()) el.innerHTML = '';
+  });
+})();
+</script>
+</body>
+</html>
