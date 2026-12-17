@@ -221,6 +221,8 @@
     line-height: 1.4;
     color: var(--muted);
   }
+  .col-add { width:100%; margin-top:7px; padding:7px 9px; border:1px dashed #cbd5e1; border-radius:9px; background:rgba(255,255,255,.55); color:#64748b; font-size:11px; font-weight:700; text-align:left; }
+  .col-add:hover { border-color:var(--accent); color:var(--deep); background:#fff; }
 
   .col-body {
     flex: 1;
@@ -312,6 +314,8 @@
   }
   .card-move button:hover:not(:disabled) { border-color: var(--accent); color: var(--deep); background: var(--soft); }
   .card-move button:disabled { opacity: .25; cursor: default; }
+  .card-move button[data-delete] { color:#b91c1c; }
+  .card-move button[data-delete]:hover { border-color:#fecaca; background:#fef2f2; color:#991b1b; }
 
   .card-title { margin: 0; font-size: 12.7px; line-height: 1.32; font-weight: 750; color: var(--ink); }
   .card-desc { margin: 4px 0 0; font-size: 11.4px; line-height: 1.45; color: #475569; }
@@ -462,7 +466,7 @@
   @media print {
     body { background: #fff; }
     .page { max-width: none; padding: 0; }
-    .actions, .no-print, .card-move, .card-grip, .foot .live-hint { display: none !important; }
+    .actions, .no-print, .col-add, .card-move, .card-grip, .foot .live-hint { display: none !important; }
 
     .top { margin-bottom: 6px; gap: 10px; }
     .eyebrow { font-size: 8px; margin-bottom: 2px; }
@@ -751,21 +755,23 @@
 
   function normalizeState(parsed) {
     if (!parsed || typeof parsed !== 'object') return null;
+    var savedCards = Array.isArray(parsed.cards) ? parsed.cards : [];
+    savedCards.forEach(function (card) {
+      if (!card || !card.id || CARD_BY_ID[card.id] || !COL_BY_ID[card.col]) return;
+      CARDS.push(card);
+      CARD_BY_ID[card.id] = card;
+    });
+    var sourceState = parsed.state && typeof parsed.state === 'object' ? parsed.state : parsed;
     var out = {};
     COLUMNS.forEach(function (col) { out[col.id] = []; });
     var seen = {};
     COLUMNS.forEach(function (col) {
-      var arr = Array.isArray(parsed[col.id]) ? parsed[col.id] : [];
+      var arr = Array.isArray(sourceState[col.id]) ? sourceState[col.id] : [];
       arr.forEach(function (id) {
-        if (CARD_BY_ID[id] && !seen[id]) {
-          out[col.id].push(id);
-          seen[id] = true;
-        }
+        if (CARD_BY_ID[id] && !seen[id]) { out[col.id].push(id); seen[id] = true; }
       });
     });
-    CARDS.forEach(function (card) {
-      if (!seen[card.id]) out[card.col].push(card.id);
-    });
+    CARDS.forEach(function (card) { if (!seen[card.id]) out[card.col].push(card.id); });
     return out;
   }
 
@@ -780,7 +786,36 @@
   } catch (e) {}
 
   function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    try {
+      var customCards = CARDS.filter(function (card) { return card.id.indexOf('custom-') === 0; });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: state, cards: customCards }));
+    } catch (e) {}
+  }
+
+  function addCard(colId) {
+    if (!COL_BY_ID[colId]) return;
+    var title = window.prompt('Название карточки:');
+    if (!title || !title.trim()) return;
+    var desc = window.prompt('Описание карточки (можно оставить пустым):') || '';
+    var prio = (window.prompt('Приоритет: P1, P2 или P3. Можно оставить пустым:', 'P2') || '').trim().toUpperCase();
+    if (['P1', 'P2', 'P3'].indexOf(prio) === -1) prio = '';
+    var id = 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    var card = { id:id, col:colId, code:'НОВАЯ', title:title.trim(), desc:desc.trim(), tags:[], prio:prio };
+    CARDS.push(card);
+    CARD_BY_ID[id] = card;
+    state[colId].push(id);
+    saveState();
+    render();
+  }
+
+  function deleteCard(id) {
+    var card = CARD_BY_ID[id];
+    if (!card || !window.confirm('Удалить карточку «' + card.title + '»?')) return;
+    COLUMNS.forEach(function (col) { state[col.id] = state[col.id].filter(function (x) { return x !== id; }); });
+    delete CARD_BY_ID[id];
+    CARDS = CARDS.filter(function (item) { return item.id !== id; });
+    saveState();
+    render();
   }
 
   function esc(s) {
@@ -826,6 +861,7 @@
     var moveHtml = '<div class="card-move no-print">' +
       '<button type="button" data-move="-1" title="Переместить в предыдущую колонку" aria-label="Переместить в предыдущую колонку"' + (colIdx === 0 ? ' disabled' : '') + '>←</button>' +
       '<button type="button" data-move="1" title="Переместить в следующую колонку" aria-label="Переместить в следующую колонку"' + (colIdx === COLUMNS.length - 1 ? ' disabled' : '') + '>→</button>' +
+      '<button type="button" data-delete="1" title="Удалить карточку" aria-label="Удалить карточку">×</button>' +
       '</div>';
 
     var html = '<article class="card" draggable="true" data-id="' + card.id + '" title="' + esc(card.title) + '">';
@@ -900,6 +936,7 @@
             '<span class="col-count' + (over ? ' warn' : '') + '" title="' + (col.wip ? 'Лимит задач в работе: ' + col.wip : 'Карточек в колонке') + '">' + countLabel + '</span>' +
           '</div>' +
           '<p class="col-sub">' + esc(col.sub) + '</p>' +
+        '<button class="col-add no-print" type="button" data-add="' + col.id + '">＋ Добавить карточку</button>' +
         '</div>' +
         '<div class="col-body" data-col-body="' + col.id + '">' + cardsHtml + '</div>' +
       '</section>';
@@ -948,6 +985,14 @@
   }
 
   document.getElementById('board').addEventListener('click', function (e) {
+    var addBtn = e.target.closest('button[data-add]');
+    if (addBtn) { addCard(addBtn.dataset.add); return; }
+    var deleteBtn = e.target.closest('button[data-delete]');
+    if (deleteBtn) {
+      var cardToDelete = deleteBtn.closest('.card');
+      if (cardToDelete) deleteCard(cardToDelete.dataset.id);
+      return;
+    }
     var btn = e.target.closest('button[data-move]');
     if (!btn) return;
     var cardEl = btn.closest('.card');
